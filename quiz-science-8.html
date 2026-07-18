@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>آزمون علوم هشتم | آزمایشگاه دانش</title>
+<style>
+/* ===================== ریشه‌های طراحی (Design Tokens) ===================== */
+:root{
+  --bg-deep:#0b1622;
+  --bg-panel:#132436;
+  --bg-panel-2:#0f1d2c;
+  --line: rgba(120,200,210,.18);
+  --teal:#2ec4b6;
+  --teal-soft: rgba(46,196,182,.18);
+  --amber:#ffb02e;
+  --amber-soft: rgba(255,176,46,.18);
+  --good:#4fd18b;
+  --bad:#ff5d6c;
+  --ink:#e7f6f8;
+  --ink-dim:#9fb6c2;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --shadow: 0 20px 50px rgba(0,0,0,.45);
+  --font-main: "Vazirmatn","Tahoma","Segoe UI",Arial,sans-serif;
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family:var(--font-main);
+  color:var(--ink);
+  background: radial-gradient(circle at 20% 15%, #10283a 0%, var(--bg-deep) 45%, #060d15 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ===================== پس‌زمینه متحرک: مدارهای اتمی شناور ===================== */
+#bg-orbits{
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+}
+.floating-atom{
+  position:absolute;
+  width:120px; height:120px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  animation: drift linear infinite;
+  opacity:.5;
+}
+.floating-atom::before{
+  content:"";
+  position:absolute;
+  width:8px; height:8px;
+  background: var(--teal);
+  border-radius:50%;
+  top:-4px; left:50%;
+  box-shadow:0 0 12px 3px var(--teal-soft);
+  animation: spin-electron linear infinite;
+  animation-duration: inherit;
+  transform-origin: 4px 64px;
+}
+@keyframes drift{
+  0%{ transform: translateY(0) translateX(0) rotate(0deg); }
+  50%{ transform: translateY(-40px) translateX(20px) rotate(180deg); }
+  100%{ transform: translateY(0) translateX(0) rotate(360deg); }
+}
+@keyframes spin-electron{
+  from{ transform: rotate(0deg) translateX(60px) rotate(0deg); }
+  to{ transform: rotate(360deg) translateX(60px) rotate(-360deg); }
+}
+.grain-particle{
+  position:absolute; border-radius:50%;
+  background: var(--teal);
+  opacity:.35;
+  filter: blur(1px);
+  animation: rise linear infinite;
+}
+@keyframes rise{
+  from{ transform: translateY(0); opacity:0; }
+  10%{ opacity:.5; }
+  90%{ opacity:.35; }
+  to{ transform: translateY(-110vh); opacity:0; }
+}
+
+/* ===================== ساختار کلی ===================== */
+.app{
+  position:relative; z-index:1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 60px;
+  min-height:100vh;
+  display:flex; flex-direction:column;
+}
+.screen{ display:none; animation: fadeIn .5s ease; }
+.screen.active{ display:flex; flex-direction:column; flex:1; }
+@keyframes fadeIn{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
+
+.top-bar{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:14px;
+}
+.brand{
+  display:flex; align-items:center; gap:10px;
+  font-weight:800; letter-spacing:.5px; color:var(--ink);
+}
+.brand .dot{
+  width:14px; height:14px; border-radius:50%;
+  background: var(--teal);
+  box-shadow:0 0 14px 4px var(--teal-soft);
+}
+.icon-btn{
+  width:42px; height:42px; border-radius:50%;
+  border:1px solid var(--line);
+  background: rgba(255,255,255,.03);
+  color: var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:18px;
+  transition: background .2s, transform .15s, border-color .2s;
+}
+.icon-btn:hover{ background: var(--teal-soft); border-color: var(--teal); transform: translateY(-2px); }
+.icon-btn:active{ transform: scale(.94); }
+
+/* ===================== کارت اصلی ===================== */
+.card{
+  background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+  border:1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 28px 24px;
+  flex:1;
+  display:flex; flex-direction:column;
+}
+
+/* ===================== صفحه شروع ===================== */
+.hero-title{
+  font-size: clamp(24px, 5vw, 34px);
+  font-weight: 900;
+  margin: 4px 0 6px;
+  background: linear-gradient(90deg, var(--teal), var(--amber));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero-sub{ color:var(--ink-dim); font-size:14.5px; margin-bottom:26px; line-height:1.9; }
+
+.lab-visual{
+  display:flex; justify-content:center; margin:8px 0 28px;
+}
+.beaker{
+  width:90px; height:110px; position:relative;
+}
+.beaker svg{ width:100%; height:100%; }
+.bubble{
+  position:absolute; bottom:14px; border-radius:50%;
+  background: var(--teal);
+  opacity:.75;
+  animation: bubble-up 2.4s ease-in infinite;
+}
+@keyframes bubble-up{
+  0%{ transform: translateY(0) scale(.6); opacity:0; }
+  20%{ opacity:.8; }
+  100%{ transform: translateY(-70px) scale(1); opacity:0; }
+}
+
+.field{ margin-bottom:16px; }
+.field label{
+  display:block; font-size:13px; color:var(--ink-dim); margin-bottom:8px; font-weight:700;
+}
+.field input, .field select{
+  width:100%; padding:13px 16px; border-radius: var(--radius-md);
+  border:1px solid var(--line); background: rgba(255,255,255,.03);
+  color: var(--ink); font-family: inherit; font-size:15px;
+  outline:none; transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus, .field select:focus{
+  border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft);
+}
+.field select option{ background: var(--bg-panel); color:var(--ink); }
+
+.btn{
+  border:none; cursor:pointer; font-family:inherit;
+  border-radius: var(--radius-md);
+  padding: 15px 20px; font-size:16px; font-weight:800;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition: transform .15s ease, box-shadow .2s ease, filter .2s;
+}
+.btn:active{ transform: scale(.97); }
+.btn-primary{
+  background: linear-gradient(90deg, var(--teal), #21a99d);
+  color:#04211d;
+  box-shadow: 0 10px 26px rgba(46,196,182,.28);
+  margin-top:10px;
+}
+.btn-primary:hover{ filter:brightness(1.08); box-shadow:0 14px 30px rgba(46,196,182,.4); }
+.btn-primary:disabled{ opacity:.4; cursor:not-allowed; filter:none; box-shadow:none; }
+.btn-outline{
+  background: transparent; border:1px solid var(--line); color:var(--ink);
+}
+.btn-outline:hover{ border-color: var(--amber); color:var(--amber); }
+.btn-ghost{
+  background: var(--teal-soft); color: var(--teal); border:1px solid transparent;
+}
+.btn-ghost:hover{ background: var(--teal); color:#04211d; }
+.btn-block{ width:100%; }
+.btn-row{ display:flex; gap:12px; margin-top:14px; }
+.btn-row .btn{ flex:1; }
+
+/* ===================== نوار وضعیت آزمون ===================== */
+.quiz-status{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:14px; margin-bottom:18px; flex-wrap:wrap;
+}
+.status-pill{
+  display:flex; align-items:center; gap:8px;
+  background: rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:700;
+  color:var(--ink-dim);
+}
+.status-pill b{ color:var(--ink); font-size:15px; }
+.status-pill.score b{ color: var(--amber); }
+
+.progress-track{
+  height:8px; border-radius:999px; background: rgba(255,255,255,.06);
+  overflow:hidden; margin-bottom:22px; border:1px solid var(--line);
+}
+.progress-fill{
+  height:100%; border-radius:999px;
+  background: linear-gradient(90deg, var(--teal), var(--amber));
+  width:0%; transition: width .5s ease;
+}
+
+/* ===================== تایمر دایره‌ای ===================== */
+.timer-wrap{
+  display:flex; justify-content:center; margin-bottom:20px; position:relative;
+}
+.timer-ring{ width:88px; height:88px; transform: rotate(-90deg); }
+.timer-ring circle{
+  fill:none; stroke-width:7;
+}
+.timer-bg{ stroke: rgba(255,255,255,.08); }
+.timer-fg{
+  stroke: var(--teal);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke .3s ease;
+}
+.timer-num{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:24px; font-weight:900; color:var(--ink);
+}
+.timer-wrap.warn .timer-fg{ stroke: var(--bad); }
+.timer-wrap.warn .timer-num{ color: var(--bad); animation: pulse .6s infinite; }
+@keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.12);} }
+
+/* ===================== سوال و گزینه‌ها ===================== */
+.q-count{ font-size:13px; color: var(--teal); font-weight:800; margin-bottom:8px; text-align:center;}
+.q-text{
+  font-size: clamp(18px, 4vw, 21px); font-weight:800; line-height:1.9;
+  text-align:center; margin-bottom:26px; min-height:56px;
+}
+.options{ display:flex; flex-direction:column; gap:12px; margin-bottom:8px; }
+.option{
+  text-align:right; padding:15px 18px; border-radius: var(--radius-md);
+  border:1px solid var(--line); background: rgba(255,255,255,.03);
+  color: var(--ink); font-family:inherit; font-size:15.5px; cursor:pointer;
+  display:flex; align-items:center; gap:12px; transition: all .2s ease;
+}
+.option .opt-letter{
+  width:30px; height:30px; min-width:30px; border-radius:50%;
+  background: rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800; border:1px solid var(--line);
+}
+.option:hover:not(.disabled){ border-color: var(--teal); background: var(--teal-soft); transform: translateX(-3px); }
+.option.disabled{ cursor:default; }
+.option.correct{
+  border-color: var(--good); background: rgba(79,209,139,.16);
+  animation: correctPulse .5s ease;
+}
+.option.correct .opt-letter{ background: var(--good); color:#04211d; }
+.option.wrong{
+  border-color: var(--bad); background: rgba(255,93,108,.14);
+  animation: shake .4s ease;
+}
+.option.wrong .opt-letter{ background: var(--bad); color:#2a0508; }
+@keyframes correctPulse{ 0%{ transform:scale(1);} 50%{ transform:scale(1.03);} 100%{ transform:scale(1);} }
+@keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+
+.feedback{
+  margin-top:18px; padding:16px 18px; border-radius: var(--radius-md);
+  border:1px solid var(--line); background: rgba(255,255,255,.03);
+  display:none; animation: fadeIn .4s ease;
+}
+.feedback.show{ display:block; }
+.feedback-title{ font-weight:900; font-size:14.5px; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+.feedback.ok .feedback-title{ color: var(--good); }
+.feedback.bad .feedback-title{ color: var(--bad); }
+.feedback-text{ color: var(--ink-dim); font-size:14px; line-height:1.9; }
+.reveal-btn{
+  margin-top:12px; font-size:13px; padding:9px 14px;
+}
+
+/* ===================== صفحه پایان ===================== */
+.medal-zone{ display:flex; justify-content:center; margin: 6px 0 16px; }
+.medal{
+  width:120px; height:120px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:52px; position:relative;
+  animation: medalPop .6s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: var(--shadow);
+}
+@keyframes medalPop{ 0%{ transform:scale(0) rotate(-90deg); opacity:0;} 100%{ transform:scale(1) rotate(0deg); opacity:1;} }
+.medal.gold{ background: radial-gradient(circle at 35% 30%, #ffe9a8, #d4a017); }
+.medal.silver{ background: radial-gradient(circle at 35% 30%, #f2f4f6, #a9b0b6); }
+.medal.bronze{ background: radial-gradient(circle at 35% 30%, #eab887, #a15c2b); }
+.medal.none{ background: radial-gradient(circle at 35% 30%, #4a5d68, #263640); font-size:38px; }
+
+.result-name{ text-align:center; font-size:19px; font-weight:900; margin-bottom:2px; }
+.result-class{ text-align:center; color:var(--ink-dim); font-size:13.5px; margin-bottom:22px; }
+
+.stats-grid{
+  display:grid; grid-template-columns: repeat(2,1fr); gap:12px; margin-bottom:22px;
+}
+.stat-box{
+  background: rgba(255,255,255,.03); border:1px solid var(--line);
+  border-radius: var(--radius-md); padding:14px; text-align:center;
+}
+.stat-box .val{ font-size:22px; font-weight:900; color:var(--teal); }
+.stat-box .lbl{ font-size:12px; color:var(--ink-dim); margin-top:4px; }
+.stat-box.good .val{ color: var(--good); }
+.stat-box.bad .val{ color: var(--bad); }
+.stat-box.amber .val{ color: var(--amber); }
+
+.leaderboard{
+  border:1px solid var(--line); border-radius: var(--radius-md); overflow:hidden; margin-bottom:20px;
+}
+.lb-head, .lb-row{
+  display:grid; grid-template-columns: 34px 1fr 70px 60px; gap:6px;
+  padding:10px 14px; font-size:13px; align-items:center;
+}
+.lb-head{ background: rgba(255,255,255,.05); color:var(--ink-dim); font-weight:800; }
+.lb-row{ border-top:1px solid var(--line); }
+.lb-row.me{ background: var(--teal-soft); }
+.lb-rank{ font-weight:900; color: var(--amber); }
+.lb-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-empty{ padding:18px; text-align:center; color:var(--ink-dim); font-size:13px; }
+
+footer.hint{
+  text-align:center; color: var(--ink-dim); font-size:11.5px; margin-top:18px; opacity:.7;
+}
+
+@media (max-width:420px){
+  .card{ padding:20px 16px; }
+  .stats-grid{ grid-template-columns: repeat(2,1fr); }
+  .lb-head, .lb-row{ grid-template-columns: 28px 1fr 56px 50px; font-size:12px; }
+}
+</style>
+</head>
+<body>
+
+<div id="bg-orbits"></div>
+
+<div class="app">
+
+  <div class="top-bar">
+    <div class="brand"><span class="dot"></span> آزمایشگاه دانش</div>
+    <button class="icon-btn" id="fsBtn" title="تمام صفحه">⛶</button>
+  </div>
+
+  <!-- ===================== صفحه شروع ===================== -->
+  <section class="screen active" id="screen-start">
+    <div class="card">
+      <div class="lab-visual">
+        <div class="beaker">
+          <svg viewBox="0 0 90 110">
+            <path d="M30 6 L30 40 L10 95 Q8 104 20 104 L70 104 Q82 104 80 95 L60 40 L60 6"
+                  fill="rgba(46,196,182,.14)" stroke="#2ec4b6" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 6 L68 6" stroke="#2ec4b6" stroke-width="3" stroke-linecap="round"/>
+            <path d="M14 78 L76 78 L80 95 Q82 104 70 104 L20 104 Q8 104 10 95 Z" fill="#2ec4b6" opacity=".55"/>
+          </svg>
+          <div class="bubble" style="width:8px;height:8px; left:34px; animation-delay:0s;"></div>
+          <div class="bubble" style="width:6px;height:6px; left:46px; animation-delay:.7s;"></div>
+          <div class="bubble" style="width:10px;height:10px; left:40px; animation-delay:1.4s;"></div>
+        </div>
+      </div>
+
+      <h1 class="hero-title" style="text-align:center;">آزمون علوم پایه هشتم</h1>
+      <p class="hero-sub" style="text-align:center;">
+        دانش خود را در علوم تجربی محک بزن، امتیاز کسب کن و در جدول قهرمانان بدرخش! 🧪
+      </p>
+
+      <div class="field">
+        <label for="studentName">نام و نام خانوادگی</label>
+        <input type="text" id="studentName" placeholder="مثلاً: علی رضایی" maxlength="30">
+      </div>
+
+      <div class="field">
+        <label for="studentClass">کلاس</label>
+        <select id="studentClass">
+          <option value="">انتخاب کنید...</option>
+          <option value="۸/۱">۸/۱</option>
+          <option value="۸/۲">۸/۲</option>
+          <option value="۸/۳">۸/۳</option>
+          <option value="۸/۴">۸/۴</option>
+          <option value="سایر">سایر</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="startBtn" disabled>🚀 شروع آزمون</button>
+      <footer class="hint">۱۰ سوال · هر سوال ۲۰ ثانیه فرصت پاسخ</footer>
+    </div>
+  </section>
+
+  <!-- ===================== صفحه آزمون ===================== -->
+  <section class="screen" id="screen-quiz">
+    <div class="card">
+      <div class="quiz-status">
+        <div class="status-pill">سوال <b id="qIndexLabel">۱</b> از <b id="qTotalLabel">۱۰</b></div>
+        <div class="status-pill score">امتیاز <b id="scoreLabel">۰</b></div>
+      </div>
+
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="timer-wrap" id="timerWrap">
+        <svg class="timer-ring" viewBox="0 0 90 90">
+          <circle class="timer-bg" cx="45" cy="45" r="38"></circle>
+          <circle class="timer-fg" id="timerFg" cx="45" cy="45" r="38"></circle>
+        </svg>
+        <div class="timer-num" id="timerNum">۲۰</div>
+      </div>
+
+      <div class="q-count" id="qTopic">فیزیک و شیمی</div>
+      <div class="q-text" id="qText">در حال بارگذاری سوال...</div>
+
+      <div class="options" id="optionsWrap"></div>
+
+      <div class="feedback" id="feedback">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-text" id="feedbackText"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== صفحه پایان ===================== -->
+  <section class="screen" id="screen-end">
+    <div class="card">
+      <div class="medal-zone"><div class="medal" id="medalBox">🏅</div></div>
+      <div class="result-name" id="resName">-</div>
+      <div class="result-class" id="resClass">-</div>
+
+      <div class="stats-grid">
+        <div class="stat-box amber"><div class="val" id="resScore">۰</div><div class="lbl">امتیاز کل</div></div>
+        <div class="stat-box"><div class="val" id="resPercent">٪۰</div><div class="lbl">درصد موفقیت</div></div>
+        <div class="stat-box good"><div class="val" id="resCorrect">۰</div><div class="lbl">پاسخ صحیح</div></div>
+        <div class="stat-box bad"><div class="val" id="resWrong">۰</div><div class="lbl">پاسخ غلط</div></div>
+        <div class="stat-box"><div class="val" id="resTime">۰</div><div class="lbl">زمان کل (ثانیه)</div></div>
+        <div class="stat-box"><div class="val" id="resRank">-</div><div class="lbl">رتبه شما</div></div>
+      </div>
+
+      <div class="leaderboard" id="leaderboard">
+        <div class="lb-head"><div>#</div><div>نام</div><div>کلاس</div><div>امتیاز</div></div>
+        <div id="lbBody"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="restartBtn">🔁 بازی مجدد</button>
+        <button class="btn btn-outline" id="exitFsBtn">خروج از تمام‌صفحه</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================================
+   بخش قابل ویرایش توسط معلم — فقط این بخش را تغییر دهید
+   هر سوال شامل: question, options (۴ گزینه), answer (اندیس گزینه صحیح 0 تا 3), explanation
+   می‌توانید فیلد topic را برای دسته‌بندی سوال تغییر دهید (اختیاری)
+   ========================================================================= */
+/*****************
+فقط این قسمت را معلم ویرایش کند
+******************/
+const QUESTIONS = [
+  {
+    topic: "ساختار اتم",
+    question: "کوچک‌ترین ذره‌ی یک عنصر که تمام خواص شیمیایی آن عنصر را دارد چه نام دارد؟",
+    options: ["مولکول", "اتم", "یون", "الکترون"],
+    answer: 1,
+    explanation: "اتم کوچک‌ترین واحد سازنده‌ی هر عنصر است که ویژگی‌های شیمیایی آن عنصر را حفظ می‌کند."
+  },
+  {
+    topic: "نیرو و حرکت",
+    question: "واحد اندازه‌گیری نیرو در سیستم بین‌المللی (SI) کدام است؟",
+    options: ["ژول", "پاسکال", "نیوتن", "وات"],
+    answer: 2,
+    explanation: "نیرو در دستگاه SI با واحد نیوتن (N) اندازه‌گیری می‌شود."
+  },
+  {
+    topic: "الکتریسیته",
+    question: "کدام یک از مواد زیر رسانای خوب جریان الکتریکی است؟",
+    options: ["پلاستیک", "چوب", "مس", "لاستیک"],
+    answer: 2,
+    explanation: "فلزاتی مانند مس به دلیل داشتن الکترون‌های آزاد، رسانای خوب الکتریسیته هستند."
+  },
+  {
+    topic: "زمین‌شناسی",
+    question: "لایه‌ای از زمین که ما روی آن زندگی می‌کنیم چه نام دارد؟",
+    options: ["گوشته", "هسته", "پوسته", "جو"],
+    answer: 2,
+    explanation: "پوسته‌ی زمین نازک‌ترین و بیرونی‌ترین لایه‌ی زمین است که خشکی‌ها و اقیانوس‌ها را شامل می‌شود."
+  },
+  {
+    topic: "زیست‌شناسی",
+    question: "کدام اندامک سلولی مسئول تولید انرژی است؟",
+    options: ["هسته", "میتوکندری", "ریبوزوم", "واکوئل"],
+    answer: 1,
+    explanation: "میتوکندری «نیروگاه سلول» نامیده می‌شود زیرا انرژی مورد نیاز سلول را تولید می‌کند."
+  },
+  {
+    topic: "نور",
+    question: "پدیده‌ی بازگشت نور پس از برخورد به یک سطح صاف چه نام دارد؟",
+    options: ["شکست نور", "بازتاب نور", "جذب نور", "پراش نور"],
+    answer: 1,
+    explanation: "وقتی نور به سطحی صاف مانند آینه برخورد می‌کند و برمی‌گردد، این پدیده بازتاب نور نام دارد."
+  },
+  {
+    topic: "شیمی",
+    question: "فرمول شیمیایی آب کدام است؟",
+    options: ["CO2", "H2O", "O2", "NaCl"],
+    answer: 1,
+    explanation: "هر مولکول آب از دو اتم هیدروژن و یک اتم اکسیژن تشکیل شده است؛ به همین دلیل فرمول آن H2O است."
+  },
+  {
+    topic: "بدن انسان",
+    question: "کدام اندام بدن مسئول پمپاژ خون است؟",
+    options: ["کبد", "ریه", "قلب", "کلیه"],
+    answer: 2,
+    explanation: "قلب با انقباض و انبساط منظم خود، خون را در سراسر بدن به گردش درمی‌آورد."
+  },
+  {
+    topic: "انرژی",
+    question: "تبدیل انرژی نور به انرژی الکتریکی در کدام وسیله انجام می‌شود؟",
+    options: ["باتری", "سلول خورشیدی", "دینام", "مقاومت"],
+    answer: 1,
+    explanation: "سلول‌های خورشیدی با استفاده از نور خورشید، انرژی نورانی را مستقیماً به انرژی الکتریکی تبدیل می‌کنند."
+  },
+  {
+    topic: "زیست‌شناسی",
+    question: "فرآیندی که در آن گیاهان با استفاده از نور خورشید غذا می‌سازند چه نام دارد؟",
+    options: ["تنفس سلولی", "فتوسنتز", "تعرق", "تجزیه"],
+    answer: 1,
+    explanation: "فتوسنتز فرآیندی است که در آن گیاهان با استفاده از نور خورشید، آب و دی‌اکسید کربن، قند و اکسیژن تولید می‌کنند."
+  }
+];
+/* ===================== پایان بخش قابل ویرایش ===================== */
+
+/* =========================================================================
+   تنظیمات کلی بازی
+   ========================================================================= */
+const TIME_PER_QUESTION = 20; // ثانیه برای هر سوال
+const LEADERBOARD_KEY = "scienceQuizLeaderboardV1";
+const MAX_LEADERBOARD_ROWS = 8;
+
+/* =========================================================================
+   وضعیت بازی
+   ========================================================================= */
+let state = {
+  name: "",
+  className: "",
+  currentIndex: 0,
+  score: 0,
+  correctCount: 0,
+  wrongCount: 0,
+  startTime: 0,
+  timerInterval: null,
+  timeLeft: TIME_PER_QUESTION,
+  answered: false,
+  shuffled: []
+};
+
+/* =========================================================================
+   ابزار تبدیل اعداد به فارسی
+   ========================================================================= */
+function toFa(num){
+  const fa = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+  return String(num).replace(/[0-9]/g, d => fa[d]);
+}
+
+/* =========================================================================
+   موتور صدا — تولید افکت صوتی با Web Audio API (بدون فایل خارجی)
+   ========================================================================= */
+const AudioEngine = (() => {
+  let ctx = null;
+  function getCtx(){
+    if(!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+    return ctx;
+  }
+  function tone(freq, start, duration, type="sine", gainVal=0.18){
+    const c = getCtx();
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, c.currentTime + start);
+    gain.gain.setValueAtTime(0, c.currentTime + start);
+    gain.gain.linearRampToValueAtTime(gainVal, c.currentTime + start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + start + duration);
+    osc.connect(gain).connect(c.destination);
+    osc.start(c.currentTime + start);
+    osc.stop(c.currentTime + start + duration + 0.05);
+  }
+  return {
+    correct(){ tone(523.25,0,.15); tone(783.99,.12,.22); },
+    wrong(){ tone(220,0,.22,"sawtooth",0.12); tone(160,.15,.28,"sawtooth",0.1); },
+    tick(){ tone(880,0,.05,"square",0.05); },
+    finish(){
+      tone(523.25,0,.15); tone(659.25,.15,.15); tone(783.99,.3,.15); tone(1046.5,.45,.35);
+    }
+  };
+})();
+
+/* =========================================================================
+   پس‌زمینه متحرک: ساخت اتم‌های شناور و ذرات
+   ========================================================================= */
+function buildBackground(){
+  const wrap = document.getElementById("bg-orbits");
+  for(let i=0;i<6;i++){
+    const atom = document.createElement("div");
+    atom.className = "floating-atom";
+    const size = 70 + Math.random()*90;
+    atom.style.width = size+"px";
+    atom.style.height = size+"px";
+    atom.style.left = (Math.random()*90)+"%";
+    atom.style.top = (Math.random()*90)+"%";
+    atom.style.animationDuration = (14 + Math.random()*10)+"s";
+    wrap.appendChild(atom);
+  }
+  for(let i=0;i<26;i++){
+    const p = document.createElement("div");
+    p.className = "grain-particle";
+    const size = 2 + Math.random()*3;
+    p.style.width = size+"px";
+    p.style.height = size+"px";
+    p.style.left = (Math.random()*100)+"%";
+    p.style.bottom = "-10px";
+    p.style.animationDuration = (8 + Math.random()*10)+"s";
+    p.style.animationDelay = (Math.random()*10)+"s";
+    wrap.appendChild(p);
+  }
+}
+
+/* =========================================================================
+   درهم‌ریزی آرایه (Fisher-Yates)
+   ========================================================================= */
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* =========================================================================
+   مدیریت صفحات
+   ========================================================================= */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* =========================================================================
+   شروع بازی
+   ========================================================================= */
+const nameInput = document.getElementById("studentName");
+const classInput = document.getElementById("studentClass");
+const startBtn = document.getElementById("startBtn");
+
+function validateStartForm(){
+  startBtn.disabled = !(nameInput.value.trim().length >= 2 && classInput.value !== "");
+}
+nameInput.addEventListener("input", validateStartForm);
+classInput.addEventListener("change", validateStartForm);
+
+startBtn.addEventListener("click", () => {
+  state.name = nameInput.value.trim();
+  state.className = classInput.value;
+  state.currentIndex = 0;
+  state.score = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  state.answered = false;
+  state.shuffled = shuffleArray(QUESTIONS);
+  state.startTime = Date.now();
+  document.getElementById("qTotalLabel").textContent = toFa(state.shuffled.length);
+  showScreen("screen-quiz");
+  renderQuestion();
+});
+
+/* =========================================================================
+   رندر سوال جاری
+   ========================================================================= */
+const optionsWrap = document.getElementById("optionsWrap");
+const feedbackBox = document.getElementById("feedback");
+const timerFg = document.getElementById("timerFg");
+const timerWrap = document.getElementById("timerWrap");
+const CIRC = 2 * Math.PI * 38;
+timerFg.style.strokeDasharray = CIRC;
+
+function renderQuestion(){
+  const q = state.shuffled[state.currentIndex];
+  state.answered = false;
+
+  document.getElementById("qIndexLabel").textContent = toFa(state.currentIndex + 1);
+  document.getElementById("scoreLabel").textContent = toFa(state.score);
+  document.getElementById("qTopic").textContent = q.topic || "علوم هشتم";
+  document.getElementById("qText").textContent = q.question;
+
+  const progressPct = ((state.currentIndex) / state.shuffled.length) * 100;
+  document.getElementById("progressFill").style.width = progressPct + "%";
+
+  feedbackBox.classList.remove("show","ok","bad");
+  optionsWrap.innerHTML = "";
+
+  const letters = ["الف","ب","ج","د"];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener("click", () => handleAnswer(idx, btn));
+    optionsWrap.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+/* =========================================================================
+   تایمر سوال (دایره‌ای + عددی)
+   ========================================================================= */
+function startTimer(){
+  clearInterval(state.timerInterval);
+  state.timeLeft = TIME_PER_QUESTION;
+  updateTimerUI();
+  timerWrap.classList.remove("warn");
+
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI();
+    if(state.timeLeft <= 5 && state.timeLeft > 0){
+      timerWrap.classList.add("warn");
+      AudioEngine.tick();
+    }
+    if(state.timeLeft <= 0){
+      clearInterval(state.timerInterval);
+      if(!state.answered){ handleAnswer(-1, null); }
+    }
+  }, 1000);
+}
+
+function updateTimerUI(){
+  document.getElementById("timerNum").textContent = toFa(Math.max(state.timeLeft,0));
+  const ratio = Math.max(state.timeLeft,0) / TIME_PER_QUESTION;
+  timerFg.style.strokeDashoffset = CIRC * (1 - ratio);
+}
+
+/* =========================================================================
+   پردازش پاسخ کاربر
+   ========================================================================= */
+function handleAnswer(selectedIdx, btnEl){
+  if(state.answered) return; // جلوگیری از کلیک دوباره
+  state.answered = true;
+  clearInterval(state.timerInterval);
+
+  const q = state.shuffled[state.currentIndex];
+  const allOptions = optionsWrap.querySelectorAll(".option");
+  allOptions.forEach(o => o.classList.add("disabled"));
+
+  const isCorrect = selectedIdx === q.answer;
+
+  if(isCorrect){
+    state.score += 10 + Math.max(0, state.timeLeft); // امتیاز پایه + پاداش سرعت
+    state.correctCount++;
+    if(btnEl) btnEl.classList.add("correct");
+    AudioEngine.correct();
+    showFeedback(true, q.explanation);
+  } else {
+    state.wrongCount++;
+    if(btnEl) btnEl.classList.add("wrong");
+    allOptions[q.answer].classList.add("correct");
+    AudioEngine.wrong();
+    showFeedback(false, q.explanation);
+  }
+
+  document.getElementById("scoreLabel").textContent = toFa(state.score);
+
+  setTimeout(() => {
+    state.currentIndex++;
+    if(state.currentIndex >= state.shuffled.length){
+      finishQuiz();
+    } else {
+      renderQuestion();
+    }
+  }, 2600);
+}
+
+function showFeedback(isCorrect, explanation){
+  feedbackBox.classList.add("show", isCorrect ? "ok" : "bad");
+  document.getElementById("feedbackTitle").textContent = isCorrect ? "✅ آفرین! پاسخ درست بود" : "❌ پاسخ نادرست بود";
+  document.getElementById("feedbackText").textContent = explanation;
+}
+
+/* =========================================================================
+   پایان آزمون و محاسبه نتیجه
+   ========================================================================= */
+function finishQuiz(){
+  clearInterval(state.timerInterval);
+  const totalSeconds = Math.round((Date.now() - state.startTime) / 1000);
+  const total = state.shuffled.length;
+  const percent = Math.round((state.correctCount / total) * 100);
+
+  AudioEngine.finish();
+
+  document.getElementById("progressFill").style.width = "100%";
+  document.getElementById("resName").textContent = state.name;
+  document.getElementById("resClass").textContent = "کلاس " + state.className;
+  document.getElementById("resScore").textContent = toFa(state.score);
+  document.getElementById("resPercent").textContent = "٪" + toFa(percent);
+  document.getElementById("resCorrect").textContent = toFa(state.correctCount);
+  document.getElementById("resWrong").textContent = toFa(state.wrongCount);
+  document.getElementById("resTime").textContent = toFa(totalSeconds);
+
+  const medalBox = document.getElementById("medalBox");
+  medalBox.className = "medal";
+  let medalEmoji = "🎯";
+  if(percent >= 90){ medalBox.classList.add("gold"); medalEmoji = "🥇"; }
+  else if(percent >= 70){ medalBox.classList.add("silver"); medalEmoji = "🥈"; }
+  else if(percent >= 50){ medalBox.classList.add("bronze"); medalEmoji = "🥉"; }
+  else { medalBox.classList.add("none"); medalEmoji = "💡"; }
+  medalBox.textContent = medalEmoji;
+
+  const rank = saveToLeaderboard(state.name, state.className, state.score);
+  document.getElementById("resRank").textContent = rank ? toFa(rank) : "-";
+  renderLeaderboard();
+
+  showScreen("screen-end");
+}
+
+/* =========================================================================
+   جدول رتبه‌بندی (ذخیره محلی در مرورگر)
+   ========================================================================= */
+function loadLeaderboard(){
+  try{
+    const raw = localStorage.getItem(LEADERBOARD_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+
+function saveToLeaderboard(name, className, score){
+  let list = loadLeaderboard();
+  const entry = { name, className, score, ts: Date.now() };
+  list.push(entry);
+  list.sort((a,b) => b.score - a.score);
+  list = list.slice(0, 50);
+  try{ localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list)); }catch(e){}
+  const rankIdx = list.findIndex(e => e.ts === entry.ts && e.score === entry.score && e.name === entry.name);
+  return rankIdx >= 0 ? rankIdx + 1 : null;
+}
+
+function renderLeaderboard(){
+  const list = loadLeaderboard().slice(0, MAX_LEADERBOARD_ROWS);
+  const body = document.getElementById("lbBody");
+  body.innerHTML = "";
+  if(list.length === 0){
+    body.innerHTML = `<div class="lb-empty">هنوز رتبه‌ای ثبت نشده است.</div>`;
+    return;
+  }
+  list.forEach((entry, i) => {
+    const row = document.createElement("div");
+    row.className = "lb-row" + (entry.name === state.name && entry.score === state.score ? " me" : "");
+    row.innerHTML = `
+      <div class="lb-rank">${toFa(i+1)}</div>
+      <div class="lb-name">${entry.name}</div>
+      <div>${entry.className}</div>
+      <div>${toFa(entry.score)}</div>
+    `;
+    body.appendChild(row);
+  });
+}
+
+/* =========================================================================
+   بازی مجدد
+   ========================================================================= */
+document.getElementById("restartBtn").addEventListener("click", () => {
+  nameInput.value = "";
+  classInput.value = "";
+  validateStartForm();
+  showScreen("screen-start");
+});
+
+/* =========================================================================
+   تمام صفحه
+   ========================================================================= */
+const fsBtn = document.getElementById("fsBtn");
+fsBtn.addEventListener("click", () => {
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+    fsBtn.textContent = "✕";
+  } else {
+    document.exitFullscreen().catch(()=>{});
+    fsBtn.textContent = "⛶";
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fsBtn.textContent = document.fullscreenElement ? "✕" : "⛶";
+});
+document.getElementById("exitFsBtn").addEventListener("click", () => {
+  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+});
+
+/* =========================================================================
+   راه‌اندازی اولیه
+   ========================================================================= */
+buildBackground();
+</script>
+</body>
+</html>
